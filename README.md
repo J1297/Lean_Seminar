@@ -13,6 +13,7 @@ LeanSeminar/
   Step2.lean            Arbeitsauftrag 2: Typ, Funktion, Proposition, Beweis
   Step3.lean            Arbeitsauftrag 3: Term- und Taktikbeweise (fun/intro, constructor, exact)
   Step4.lean            Arbeitsauftrag 4: double rekursiv, Induktionsbeweis double n = n + n
+  Step5.lean            Arbeitsauftrag 5: rw und simp, unvollständiger Beweis im Editor
 ```
 
 Die Dateien sind voneinander unabhängig. Jede ist in `lakefile.toml` unter `roots`

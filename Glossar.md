@@ -1,8 +1,9 @@
-# Glossar: Schlüsselwörter aus Step1 bis Step4
+# Glossar: Schlüsselwörter aus Step1 bis Step5
 
 Dieses Glossar erklärt alle nicht-trivialen Schlüsselwörter und Zeichen, die in
 [Step1.lean](LeanSeminar/Step1.lean), [Step2.lean](LeanSeminar/Step2.lean),
-[Step3.lean](LeanSeminar/Step3.lean) und [Step4.lean](LeanSeminar/Step4.lean) vorkommen. Die Länge der Erklärung richtet sich nach
+[Step3.lean](LeanSeminar/Step3.lean), [Step4.lean](LeanSeminar/Step4.lean) und
+[Step5.lean](LeanSeminar/Step5.lean) vorkommen. Die Länge der Erklärung richtet sich nach
 der Schwierigkeit des Begriffs. Selbsterklärendes wie `--`, `:=`, `+` oder `Nat` fehlt.
 
 Alle Fehlermeldungen stammen aus Lean `v4.35.0`, der Version dieses Projekts.
@@ -10,7 +11,7 @@ Alle Fehlermeldungen stammen aus Lean `v4.35.0`, der Version dieses Projekts.
 **Inhalt**
 
 1. [Grundmodell: Ziel, Kontext und Beweis mit Lücken](#1-grundmodell-ziel-kontext-und-beweis-mit-lücken)
-2. [Taktiken](#2-taktiken): `by`, `intro`, `constructor`, `exact`, `·`, `decide`, `induction`, `rw`
+2. [Taktiken](#2-taktiken): `by`, `intro`, `constructor`, `exact`, `·`, `decide`, `induction`, `rw`, `simp`
 3. [Beweisterme](#3-beweisterme): `rfl`, `fun`, `⟨_, _⟩`, `.1` / `.left`, Lemmata anwenden
 4. [Logik und Typen](#4-logik-und-typen): `Prop`, `→`, `∀`, `∧`, `=` / `<` / `≤`, `Bool` vs. `Prop`
 5. [Deklarationen](#5-deklarationen): `def`, `theorem`, `example`, `inductive`, `namespace`
@@ -63,8 +64,8 @@ Das Ergebnis ist genau der Termbeweis `und_komm_term`. `#print und_komm_taktik` 
 
 Schaltet vom Term-Modus in den **Taktik-Modus**. Hinter `by` steht kein fertiger Term, sondern
 eine Folge von Anweisungen, die den Term bauen. `by` darf auch mitten in einem Term stehen.
-Ein Beispiel ist `Nat.lt_add_of_pos_right (by decide)` in Step2: Dort beweist `by decide` nur
-das eine Argument `0 < 25`.
+Ein Beispiel ist `And.intro rfl (by decide)` in Step3: Dort beweist `by decide` nur
+das zweite Argument `45 < 249`.
 
 ### `intro`: „Angenommen, …“
 
@@ -244,6 +245,17 @@ In Step4 wird `rw` mit drei Arten von Gleichungen benutzt:
 
 **Fehlerfall:** Kommt die linke Seite im Ziel nicht vor, meldet Lean, dass das Muster nicht
 gefunden wurde. Mit `rw [← h]` ersetzt man in die andere Richtung, also `b` durch `a`.
+
+### `simp`: automatisch vereinfachen
+
+Wendet eine große Sammlung vorgegebener Gleichungen (*simp-Lemmata*, z. B. `x + 0 = x`)
+wiederholt an, bis sich das Ziel nicht mehr vereinfachen lässt. Mit `simp [a, b]` gibt man
+zusätzliche Regeln oder Definitionen mit, die `simp` entfalten darf.
+
+Unterschied zu `rw`: Bei `rw` gibt man jeden Schritt selbst an, und er ist im Infoview einzeln
+nachvollziehbar. `simp` erledigt viele Schritte auf einmal, man sieht sie aber nicht. In Step5
+bleibt `simp [mitPfand]` bei `⊢ preis + 25 = 25 + preis` stehen. Erst `simp [mitPfand, Nat.add_comm]`
+schließt das Ziel, weil `simp` die Kommutativität nicht von selbst benutzt.
 
 ---
 

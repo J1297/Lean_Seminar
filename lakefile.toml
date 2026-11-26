@@ -11,4 +11,5 @@ roots = [
   "LeanSeminar.Step2",
   "LeanSeminar.Step3",
   "LeanSeminar.Step4",
+  "LeanSeminar.Step5",
 ]

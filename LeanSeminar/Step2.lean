@@ -19,6 +19,23 @@ def mitPfand (preis : Nat) : Nat :=
 #eval mitPfand preisMilch     -- 144
 #eval mitPfand 0              -- 25
 
+/-!
+Funktionen mit mehreren Argumenten sind in Lean *gecurryt*: `preisFuer` nimmt `anzahl`
+und liefert eine Funktion, die noch auf `preis` wartet.
+
+* Typ, rechtsassoziativ:      `Nat → Nat → Nat`  =  `Nat → (Nat → Nat)`
+* Anwendung, linksassoziativ: `preisFuer 3 119`  =  `(preisFuer 3) 119`
+* Lambda:                     `fun anzahl preis => …`  =  `fun anzahl => fun preis => …`
+-/
+
+def preisFuer (anzahl preis : Nat) : Nat :=
+  anzahl * preis
+
+#check (preisFuer)            -- preisFuer : Nat → Nat → Nat
+#check preisFuer 3            -- preisFuer 3 : Nat → Nat        (teilweise angewendet)
+#eval preisFuer 3 119         -- 357
+#eval (preisFuer 3) 119       -- 357
+
 
 /-! ## 3. Proposition
 
@@ -63,11 +80,24 @@ Dafür reicht kein `#eval` mehr, wir brauchen einen Beweis.
 
 Der Beweis benutzt das Rechenlemma aus der Standardbibliothek
 `Nat.lt_add_of_pos_right : 0 < k → n < n + k`
-mit `k = 25`. Die Voraussetzung `0 < 25` rechnet `by decide` aus.
+mit `k = 25`. Die Voraussetzung `0 < 25` beweisen wir selbst als Term.
+
+`0 < n + 1` ist definiert als `1 ≤ n + 1`, und `≤` ist ein induktiver Typ mit zwei
+Konstruktoren:
+
+* `Nat.le.refl : n ≤ n`
+* `Nat.le.step : n ≤ m → n ≤ m + 1`
+
+Ein Beweis von `1 ≤ 25` ist also `refl`, gefolgt von 24-mal `step`. Diese Kette baut
+`null_kleiner_nachfolger` durch Rekursion über `n`, wie `pfandZurueck` in Abschnitt 5.2.
 -/
 
+theorem null_kleiner_nachfolger : (n : Nat) → 0 < n + 1
+  | 0     => Nat.le.refl
+  | n + 1 => Nat.le.step (null_kleiner_nachfolger n)
+
 theorem pfand_macht_teurer (preis : Nat) : preis < mitPfand preis :=
-  Nat.lt_add_of_pos_right (by decide)
+  Nat.lt_add_of_pos_right (null_kleiner_nachfolger 24)
 
 /-!
 ### 4.3 Implikation `P → Q`: Beweise sind Funktionen
@@ -102,6 +132,7 @@ theorem bon_nach_bezahlung (Bezahlt BonErhalten : Prop)
 -- Also: Wer bezahlt, darf umtauschen.
 -- Der Beweis: Funktion `fun hb => ...`, die zuerst `h1`, dann `h2` anwendet,
 -- also eine Hintereinanderausführung von Funktionen.
+-- Die Klammern sind nötig: `h2 h1 hb` hieße `(h2 h1) hb`.
 theorem umtausch_nach_bezahlung (Bezahlt BonErhalten Umtausch : Prop)
     (h1 : Bezahlt → BonErhalten) (h2 : BonErhalten → Umtausch) :
     Bezahlt → Umtausch :=
@@ -215,3 +246,53 @@ theorem gesamtpreis_leer : gesamtpreis [] = 0 := rfl
 
 theorem gesamtpreis_cons (a : Artikel) (rest : List Artikel) :
     gesamtpreis (a :: rest) = preis a + gesamtpreis rest := rfl
+
+/-!
+## 6. Programmverifikation: Stimmt die Kasse?
+
+Bisher waren unsere Sätze mathematische Aussagen. Bei der **Programmverifikation**
+gibt es dagegen zwei Dinge:
+
+* eine **Spezifikation**, die festlegt, was herauskommen soll: `gesamtpreis`
+* eine **Implementierung**, die tatsächlich läuft: `kasse`
+
+Eine echte Kasse addiert beim Scannen eine laufende Zwischensumme mit. Dass dabei
+derselbe Betrag wie bei `gesamtpreis` herauskommt, ist nicht offensichtlich. Ein
+`#eval` zeigt es nur für einen einzigen Einkaufswagen, der Satz `kasse_korrekt`
+dagegen für **jeden**.
+-/
+
+def kasseMit (summe : Nat) : List Artikel → Nat
+  | []        => summe
+  | a :: rest => kasseMit (summe + preis a) rest
+
+def kasse (wagen : List Artikel) : Nat :=
+  kasseMit 0 wagen
+
+#eval kasse meinEinkauf       -- 413, wie gesamtpreis meinEinkauf
+
+/-!
+Direkt per Induktion lässt sich `kasse wagen = gesamtpreis wagen` nicht zeigen: Nach dem
+ersten Artikel ist die Zwischensumme nicht mehr `0`. Deshalb beweisen wir zuerst die
+allgemeinere Aussage für **jede** Startsumme (die Invariante der Kasse):
+
+    kasseMit summe wagen = summe + gesamtpreis wagen
+
+Im Induktionsschritt wird die Induktionsannahme `ih` mit der Startsumme `summe + preis a`
+benutzt. Deshalb steht `∀ summe` hinter dem Doppelpunkt und wird erst nach `induction`
+mit `intro` eingeführt.
+-/
+
+theorem kasseMit_korrekt (wagen : List Artikel) :
+    ∀ summe, kasseMit summe wagen = summe + gesamtpreis wagen := by
+  induction wagen with
+  | nil =>
+    intro summe
+    rfl
+  | cons a rest ih =>
+    intro summe
+    -- ⊢ kasseMit summe (a :: rest) = summe + gesamtpreis (a :: rest)
+    rw [kasseMit, ih, gesamtpreis, Nat.add_assoc]
+
+theorem kasse_korrekt (wagen : List Artikel) : kasse wagen = gesamtpreis wagen := by
+  rw [kasse, kasseMit_korrekt, Nat.zero_add]
