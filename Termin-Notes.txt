@@ -1,0 +1,2 @@
+- Theoretischer Hintergrund - wann ist ein Beweis wirklich korrekt?
+- Kernpunkt pro Folie: Was soll die Folie gezielt erklären/aussagen

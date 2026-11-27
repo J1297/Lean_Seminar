@@ -262,37 +262,37 @@ derselbe Betrag wie bei `gesamtpreis` herauskommt, ist nicht offensichtlich. Ein
 dagegen für **jeden**.
 -/
 
-def kasseMit (summe : Nat) : List Artikel → Nat
-  | []        => summe
-  | a :: rest => kasseMit (summe + preis a) rest
+def scanne (zwischensumme : Nat) : List Artikel → Nat
+  | []        => zwischensumme
+  | a :: rest => scanne (zwischensumme + preis a) rest
 
 def kasse (wagen : List Artikel) : Nat :=
-  kasseMit 0 wagen
+  scanne 0 wagen
 
 #eval kasse meinEinkauf       -- 413, wie gesamtpreis meinEinkauf
 
 /-!
 Direkt per Induktion lässt sich `kasse wagen = gesamtpreis wagen` nicht zeigen: Nach dem
 ersten Artikel ist die Zwischensumme nicht mehr `0`. Deshalb beweisen wir zuerst die
-allgemeinere Aussage für **jede** Startsumme (die Invariante der Kasse):
+allgemeinere Aussage für **jede** Start-Zwischensumme (die Invariante der Kasse):
 
-    kasseMit summe wagen = summe + gesamtpreis wagen
+    scanne zwischensumme wagen = zwischensumme + gesamtpreis wagen
 
-Im Induktionsschritt wird die Induktionsannahme `ih` mit der Startsumme `summe + preis a`
-benutzt. Deshalb steht `∀ summe` hinter dem Doppelpunkt und wird erst nach `induction`
+Im Induktionsschritt wird die Induktionsannahme `ih` mit der Zwischensumme `zwischensumme + preis a`
+benutzt. Deshalb steht `∀ zwischensumme` hinter dem Doppelpunkt und wird erst nach `induction`
 mit `intro` eingeführt.
 -/
 
-theorem kasseMit_korrekt (wagen : List Artikel) :
-    ∀ summe, kasseMit summe wagen = summe + gesamtpreis wagen := by
+theorem scanne_korrekt (wagen : List Artikel) :
+    ∀ zwischensumme, scanne zwischensumme wagen = zwischensumme + gesamtpreis wagen := by
   induction wagen with
   | nil =>
-    intro summe
+    intro zwischensumme
     rfl
   | cons a rest ih =>
-    intro summe
-    -- ⊢ kasseMit summe (a :: rest) = summe + gesamtpreis (a :: rest)
-    rw [kasseMit, ih, gesamtpreis, Nat.add_assoc]
+    intro zwischensumme
+    -- ⊢ scanne zwischensumme (a :: rest) = zwischensumme + gesamtpreis (a :: rest)
+    rw [scanne, ih, gesamtpreis, Nat.add_assoc]
 
 theorem kasse_korrekt (wagen : List Artikel) : kasse wagen = gesamtpreis wagen := by
-  rw [kasse, kasseMit_korrekt, Nat.zero_add]
+  rw [kasse, scanne_korrekt, Nat.zero_add]
