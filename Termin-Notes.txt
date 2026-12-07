@@ -1,2 +1,11 @@
 - Theoretischer Hintergrund - wann ist ein Beweis wirklich korrekt?
 - Kernpunkt pro Folie: Was soll die Folie gezielt erklären/aussagen
+
+
+Neu:
+- 7: weg
+- 8: jeweils Beispiel, daran erklären
+- 10: 
+- 12: Genau dieses Beispiel dann in Live-Demo (Info-View)
+
+Roter Faden: Von Programmen zu Beweisen über Programme (auch von Eigenschaften, aka. Teile des Algorithmus)
