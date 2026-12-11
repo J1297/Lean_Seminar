@@ -1,10 +1,3 @@
-/-!
-# Live-Demo: `double`
-
-Zuerst die Funktion, die eine natürliche Zahl verdoppelt.
-Danach der Beweis, dass für jedes `n` wirklich das Doppelte herauskommt.
--/
-
 namespace LiveDemo
 
 def double : Nat → Nat
