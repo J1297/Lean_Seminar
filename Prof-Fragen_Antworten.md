@@ -216,6 +216,10 @@ Der Sequenz-Strich („turnstile“, Frege/Gentzen): `Γ ⊢ φ` heißt „aus d
 
 ### 28. ★★★ Unterschied definitorische vs. propositionale Gleichheit? (F8, F11, F12)
 
+Kernaussage (passt zu den beiden Hälften von Folie 8):
+
+> „`rfl` zeigt Gleichheit durch **Ausrechnen**, `rw` zeigt Gleichheit durch **Ersetzen** mit einer bewiesenen Gleichung, z. B. einer Annahme wie `h`.“
+
 - **Definitorisch**: Gleichheit durch Ausrechnen, vom Kernel automatisch geprüft (`rfl`). Beispiel: `n + 0 ≡ n`.
 - **Propositional**: Die Aussage `a = b` hat einen Beweis, der evtl. Induktion braucht. Beispiel: `0 + n = n` (Backup F25), `double n = n + n`.
 
@@ -295,3 +299,29 @@ Kurz: Für dieses Seminar zählt, dass Programm und Beweis in derselben Sprache 
 ### 40. ★ Welche Teile hast du selbst erarbeitet, welche mit KI? (F13; Abgabe)
 
 Die Abgabe verlangt diese Angabe (`Thema.md`). Laut Notiz zu F13: Claude für Beispielcode, Glossar und Folienentwurf. Bereit sein, **jeden** Beweisschritt selbst zu erklären („Erklären können müssen Sie alle abgegebenen Beweise“). Das ist der eigentliche Prüfpunkt hinter dieser Frage. Am besten auch in der README festhalten.
+
+---
+
+## H. Einstieg und Abgrenzung
+
+### 41. ★★★ Du startest mit KI-generierten Mathe-Beweisen. Wie unterscheiden sich mathematische Beweise von Programmbeweisen in Lean? (Einstieg, F2, F10, F11)
+
+**Technisch gar nicht.** Beides ist ein `theorem`, beides baut einen Beweisterm, den derselbe Kernel prüft, mit denselben Taktiken. Ein Programmbeweis ist ein mathematischer Beweis, dessen Gegenstand eine in Lean definierte Funktion ist.
+
+**Der Unterschied liegt im Gegenstand und in der Arbeitsweise:**
+
+| | Mathematik | Programmverifikation |
+|---|---|---|
+| **Gegenstand** | abstrakte Objekte (ℝ, Gruppen, Primzahlen), meist mit Mathlib | ausführbare Funktionen (`def`) auf Daten wie `Nat`, `List`, eigenen Typen |
+| **Aussage** | der Satz selbst ist das Ziel | zwei Teile: **Spezifikation** (was?) und **Implementierung** (wie?); der Satz verbindet beide |
+| **Ausführbarkeit** | egal; nicht berechenbare Definitionen (`noncomputable`, klassische Logik) sind normal | die Funktion muss terminieren und läuft wirklich (`#eval`, kompiliert) |
+| **Schwierigkeit** | wenige, aber tiefe Ideen | viele flache Fälle: Fallunterscheidungen, Definitionen auffalten, Invarianten finden, Aussagen verallgemeinern (Kasse mit Zwischensumme, Frage 34) |
+| **Offene Frage danach** | stimmt die Formalisierung der mathematischen Aussage? | stimmt die Spezifikation (Frage 7), und passt das Modell zur echten Software (Frage 10, 11)? |
+
+Im eigenen Vortrag: `P ∧ Q → Q ∧ P` (F10) ist reine Logik, `pfandZurueck n = n * 25` (F11) ist Programmverifikation, weil eine Implementierung gegen eine Spezifikation geprüft wird. Diese Abgrenzung wurde schon einmal eingefordert (Commit „differentiate math. proofs from program verification“).
+
+**Zur Einstiegsformulierung:** „Lean kann *aber auch* zur Programmverifikation genutzt werden“ klingt nach Nebenanwendung. Lean 4 ist aber ausdrücklich auch als Programmiersprache entworfen und wird in der Industrie zur Verifikation eingesetzt (z. B. bei AWS für die Autorisierungssprache Cedar). Besser die KI-Motivation weiterführen statt abgrenzen:
+
+> „Lean kennt man gerade vor allem durch KI-generierte Mathe-Beweise: Die KI schreibt den Beweis, Lean prüft ihn. Dasselbe Prinzip funktioniert für Programme: Wir können beweisen, dass ein Programm für **alle** Eingaben tut, was es soll, und genau darum geht es heute.“
+
+Das passt zur Notiz zu F3 („egal ob Beweis von Hand oder KI, der Kernel prüft“). Wichtig: Lean **erzeugt** die Beweise nicht, es **prüft** sie. Das ist eine häufige Verwechslung.

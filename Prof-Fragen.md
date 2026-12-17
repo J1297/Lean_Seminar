@@ -64,3 +64,7 @@ Priorität: ★★★ = sehr wahrscheinlich · ★★ = gut möglich · ★ = Ve
 38. ★ Was zeigt der Infoview genau, und woher weiß er das? (F10, F12)
 39. ★ Warum Lean und nicht Coq/Rocq, Isabelle oder Dafny?
 40. ★ Welche Teile hast du selbst erarbeitet, welche mit KI? (F13; Abgabe)
+
+## H. Einstieg und Abgrenzung
+
+41. ★★★ Du startest mit KI-generierten Mathe-Beweisen. Wie unterscheiden sich mathematische Beweise von Programmbeweisen in Lean? (Einstieg, F2, F10, F11)
